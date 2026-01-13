@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="fr">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Réservation - Cinéma</title>
+        
+        <!-- Google Fonts -->
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+        
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+        <style>
+            :root {
+                --bg-dark: #0a0a0c;
+                --bg-panel: #15151a;
+                --text-main: #e0e0e0;
+                --text-muted: #a0a0a0;
+                --accent-gold: #ffc107;
+                --accent-red: #e50914;
+                --seat-avail: #2c2c35;
+                --seat-occupied: #441115;
+                --seat-selected: #ffc107;
+                --border-color: #2c2c35;
+            }
+
+            body {
+                background-color: var(--bg-dark);
+                background-image: radial-gradient(circle at 50% 0%, #1f1f2e 0%, var(--bg-dark) 80%);
+                color: var(--text-main);
+                font-family: 'Roboto', sans-serif;
+                min-height: 100vh;
+            }
+
+            h1, h2, h3, .form-label {
+                font-family: 'Oswald', sans-serif;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+            }
+
+            /* --- Bloc principal contenant toute la salle --- */
+            .cinema-hall {
+                background: rgba(255, 255, 255, 0.03);
+                border: 1px solid var(--border-color);
+                border-radius: 20px;
+                padding: 30px 20px;
+                
+                /* Centrage avec une largeur max raisonnable */
+                max-width: 800px;
+                margin: 0 auto;
+                
+                box-shadow: 0 0 50px rgba(0,0,0,0.5);
+                position: relative;
+            }
+
+            /* --- L'écran --- */
+            .screen-container {
+                perspective: 1000px;
+                margin-bottom: 35px;
+                text-align: center;
+            }
+
+            .screen {
+                background: linear-gradient(to bottom, rgba(255,255,255,0.6), rgba(255,255,255,0));
+                height: 60px;
+                width: 80%;
+                margin: 0 auto;
+                transform: rotateX(-40deg);
+                box-shadow: 0 20px 40px rgba(255, 193, 7, 0.2);
+                border-radius: 50% 50% 0 0 / 15px 15px 0 0;
+                opacity: 0.8;
+            }
+
+            .screen-text {
+                font-size: 0.7rem;
+                color: var(--text-muted);
+                letter-spacing: 4px;
+                text-transform: uppercase;
+                margin-top: 10px;
+            }
+
+            /* --- La Grille de sièges --- */
+            #seats {
+                display: grid;
+                /* 8 colonnes avec une taille fixe raisonnable */
+                grid-template-columns: repeat(8, 1fr); 
+                gap: 8px;
+                /* Limite la largeur max de la grille */
+                max-width: 600px;
+                margin: 0 auto;
+            }
+
+            /* --- Le Siège --- */
+            .seat {
+                background-color: var(--seat-avail);
+                /* Taille fixe plus petite pour les sièges */
+                width: 30px;
+                height: 30px;
+                border-top-left-radius: 6px;
+                border-top-right-radius: 6px;
+                cursor: pointer;
+                transition: all 0.2s ease;
+                position: relative;
+                /* Pour centrer les sièges dans leur cellule de grille */
+                justify-self: center;
+            }
+
+            .seat:not(.occupied):hover {
+                transform: scale(1.15);
+                background-color: #444;
+                z-index: 10;
+            }
+
+            .seat:active {
+                transform: scale(0.9);
+            }
+
+            .seat.selected {
+                background-color: var(--seat-selected);
+                box-shadow: 0 0 10px var(--accent-gold);
+                transform: scale(1.05);
+            }
+
+            .seat.occupied {
+                background-color: var(--seat-occupied);
+                cursor: not-allowed;
+                border: 1px solid #660000;
+                opacity: 0.5;
+            }
+
+            /* Allée centrale avec pseudo-élément */
+            .seat[data-col="4"]::before {
+                content: '';
+                position: absolute;
+                right: -20px;
+                top: 0;
+                width: 20px;
+                height: 100%;
+            }
+
+            /* --- Légende --- */
+            .legend {
+                display: flex;
+                justify-content: center;
+                gap: 15px;
+                margin: 25px auto;
+                background: rgba(0,0,0,0.3);
+                padding: 8px;
+                border-radius: 50px;
+                max-width: 400px;
+            }
+            .legend-item {
+                display: flex;
+                align-items: center;
+                font-size: 0.7rem;
+                color: var(--text-muted);
+                text-transform: uppercase;
+            }
+            .legend-seat {
+                width: 12px;
+                height: 12px;
+                border-top-left-radius: 3px;
+                border-top-right-radius: 3px;
+                margin-right: 5px;
+            }
+
+            /* --- UI Générale --- */
+            .card {
+                background-color: var(--bg-panel);
+                border: 1px solid var(--border-color);
+                box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+                max-width: 800px;
+                margin: 0 auto;
+            }
+
+            .form-control, .form-select {
+                background-color: #000;
+                border: 1px solid var(--border-color);
+                color: #fff;
+            }
+
+            .form-control:focus, .form-select:focus {
+                background-color: #000;
+                border-color: var(--accent-gold);
+                color: #fff;
+                box-shadow: 0 0 0 0.25rem rgba(255, 193, 7, 0.15);
+            }
+
+            .form-label {
+                color: var(--accent-gold);
+                font-size: 0.9rem;
+            }
+
+            .action-bar {
+                background-color: var(--bg-panel);
+                border-top: 1px solid var(--border-color);
+                padding: 1.5rem 0;
+                margin-top: 2rem;
+                max-width: 800px;
+                margin: 2rem auto 0;
+                border-radius: 10px;
+            }
+
+            .btn-cinema-primary {
+                background-color: var(--accent-gold);
+                border: none;
+                color: #000;
+                font-weight: 700;
+                font-family: 'Oswald', sans-serif;
+                text-transform: uppercase;
+                padding: 10px 30px;
+                letter-spacing: 1px;
+                transition: all 0.3s;
+            }
+
+            .btn-cinema-primary:hover:not(:disabled) {
+                background-color: #fff;
+                color: var(--accent-gold);
+                box-shadow: 0 0 20px rgba(255, 193, 7, 0.4);
+                transform: translateY(-2px);
+            }
+            .btn-cinema-primary:disabled {
+                background-color: #333;
+                color: #666;
+                cursor: not-allowed;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container py-5">
+            <!-- Header -->
+            <div class="text-center mb-4">
+                <h1 class="text-white mb-2">Réservation</h1>
+                <div style="width: 30px; height: 2px; background: var(--accent-gold); margin: 0 auto;"></div>
+            </div>
+
+            <!-- Formulaire -->
+            <div class="card mb-4 p-3">
+                <div class="row g-2">
+                    <div class="col-md-4">
+                        <label class="form-label">Film</label>
+                        <select id="filmSelect" class="form-select form-select-sm">
+                            <option value="Le Voyage">Le Voyage</option>
+                            <option value="Aventure Nocturne">Aventure Nocturne</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Séance</label>
+                        <select id="sessionSelect" class="form-select form-select-sm">
+                            <option value="10:00">10:00</option>
+                            <option value="20:00">20:00</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">ID</label>
+                        <input id="sessionId" class="form-control form-control-sm" value="S123" readonly>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 
+                === LE BLOC UNIQUE "CINEMA HALL" ===
+                Tout est ici : Écran, Légende et Sièges.
+            -->
+            <div class="cinema-hall">
+                
+                <!-- L'Écran -->
+                <div class="screen-container">
+                    <div class="screen"></div>
+                    <div class="screen-text">Écran</div>
+                </div>
+
+                <!-- La Légende -->
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-seat" style="background: var(--seat-avail)"></div>
+                        <span>Libre</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-seat" style="background: var(--seat-selected)"></div>
+                        <span>Choisi</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-seat" style="background: var(--seat-occupied)"></div>
+                        <span>Pris</span>
+                    </div>
+                </div>
+
+                <!-- La Grille de Sièges -->
+                <div id="seats"></div>
+                
+            </div>
+            <!-- FIN DU BLOC CINEMA HALL -->
+
+            <!-- Barre de validation -->
+            <div class="action-bar rounded text-center">
+                <div class="d-flex justify-content-between align-items-center container">
+                    <div class="text-start">
+                        <small class="text-muted text-uppercase">Total</small>
+                        <h3 class="mb-0 text-white"><span id="selectedCount" style="color: var(--accent-gold)">0</span> <small style="font-size: 1rem; color:#666">places</small></h3>
+                    </div>
+                    <button id="validateBtn" class="btn btn-cinema-primary" disabled>Valider</button>
+                </div>
+            </div>
+        </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+        
+        <script>
+            (function() {
+                const container = document.getElementById('seats');
+                const countDisplay = document.getElementById('selectedCount');
+                const validateBtn = document.getElementById('validateBtn');
+                const MAX_SEATS = 8;
+                let selectedSeats = [];
+
+                // Configuration : 6 rangées de 8 sièges
+                const rows = 6;
+                const cols = 8;
+                
+                // Simulation sièges occupés
+                const occupiedIndices = [2, 3, 14, 15, 27, 40];
+
+                for (let i = 0; i < rows; i++) {
+                    for (let j = 0; j < cols; j++) {
+                        const index = (i * cols) + j;
+                        const seat = document.createElement('div');
+                        seat.classList.add('seat');
+                        seat.dataset.row = i + 1;
+                        seat.dataset.col = j + 1;
+
+                        // Allée centrale après la 4ème colonne
+                        if (j === 3) {
+                            seat.dataset.aisle = "left";
+                        } else if (j === 4) {
+                            seat.dataset.aisle = "right";
+                        }
+
+                        if (occupiedIndices.includes(index)) {
+                            seat.classList.add('occupied');
+                        } else {
+                            seat.dataset.id = `R${i+1}S${j+1}`;
+                            
+                            seat.addEventListener('click', () => {
+                                if (seat.classList.contains('selected')) {
+                                    seat.classList.remove('selected');
+                                    selectedSeats = selectedSeats.filter(s => s !== seat.dataset.id);
+                                } else {
+                                    if (selectedSeats.length < MAX_SEATS) {
+                                        seat.classList.add('selected');
+                                        selectedSeats.push(seat.dataset.id);
+                                    } else {
+                                        // Petit flash rouge sur le bouton si limite atteinte
+                                        const btn = document.getElementById('validateBtn');
+                                        btn.style.borderColor = 'red';
+                                         setTimeout(() => btn.style.borderColor = 'transparent', 200);
+                                    }
+                                }
+                                updateUI();
+                            });
+                        }
+                        container.appendChild(seat);
+                    }
+                }
+
+                function updateUI() {
+                    countDisplay.textContent = selectedSeats.length;
+                    validateBtn.disabled = selectedSeats.length === 0;
+                }
+            })();
+        </script>
+    </body>
+</html>

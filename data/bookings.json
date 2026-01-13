@@ -1,0 +1,73 @@
+[
+    {
+        "id": "B6960f2d2b8eb4",
+        "client": {
+            "name": "Test",
+            "phone": "0123456789",
+            "cin": "CIN123"
+        },
+        "reservation": {
+            "film": "Le Voyage",
+            "session": "20:00",
+            "sessionId": "S123",
+            "seats": [
+                "1-1",
+                "1-2"
+            ]
+        }, 
+        "created": "2026-01-09T13:21:38+01:00"
+    },
+    {
+        "id": "B6960f2ec3a127",
+        "client": {
+            "name": "Test",
+            "phone": "0123456789",
+            "cin": "CIN123"
+        },
+        "reservation": {
+            "film": "Le Voyage",
+            "session": "20:00",
+            "sessionId": "S123",
+            "seats": [
+                "1-1",
+                "1-2"
+            ]
+        },
+        "created": "2026-01-09T13:22:04+01:00"
+    },
+    {
+        "id": "B6960f4dedfd44",
+        "client": {
+            "name": "TestUser",
+            "phone": "0123456789",
+            "cin": "CIN123"
+        },
+        "reservation": {
+            "film": "Le Voyage",
+            "session": "20:00",
+            "sessionId": "S123",
+            "seats": [
+                "1-1",
+                "1-2"
+            ]
+        },
+        "created": "2026-01-09T13:30:22+01:00"
+    },
+    {
+        "id": "B6960f5d1dbaaa",
+        "client": {
+            "name": "Armando",
+            "phone": "s1545",
+            "cin": "4"
+        },
+        "reservation": {
+            "film": "Le Voyage",
+            "session": "10:00",
+            "sessionId": "S123",
+            "seats": [
+                "2-5"
+            ]
+        },
+        "created": "2026-01-09T13:34:25+01:00"
+    }
+]
