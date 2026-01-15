@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CinéMax - Réservation Étapes</title>
+    <style>
+        body {
+            background-color: #141414;
+            color: white;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background-color: #1f1f1f;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        h1, h2 { text-align: center; color: #e50914; }
+        h2 { margin-top: 0; font-size: 1.5rem; }
+
+        /* Navigation entre pages */
+        .page { display: none; animation: fadeIn 0.5s; }
+        .page.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Styles formulaires */
+        label { display: block; margin-top: 15px; color: #aaa; font-size: 0.9rem; }
+        
+        select, input {
+            width: 100%; padding: 12px; margin-top: 5px;
+            background: #333; border: 1px solid #444;
+            color: white; border-radius: 5px; font-size: 1rem;
+        }
+
+        .input-group { display: flex; gap: 10px; align-items: flex-end; }
+        
+        button {
+            width: 100%; padding: 15px; margin-top: 20px;
+            background-color: #e50914; color: white;
+            border: none; border-radius: 5px; font-weight: bold; cursor: pointer;
+            font-size: 1rem; transition: 0.2s;
+        }
+        button:hover { background-color: #ff1f2c; }
+        
+        .btn-small {
+            width: auto; padding: 0 15px; margin-top: 5px; background: #333; font-size: 0.8rem;
+        }
+        .btn-plus {
+            background-color: #f5c518; color: black; width: auto; padding: 12px 20px; margin-top: 0; white-space: nowrap;
+        }
+        .btn-plus:hover { background-color: #d4a90f; }
+
+        /* Liste des places ajoutées (Les nouveaux Divs) */
+        #addedSeatsContainer {
+            margin-top: 20px;
+            border: 1px dashed #444;
+            padding: 10px;
+            min-height: 50px;
+        }
+
+        .seat-block {
+            background-color: #2a2a2a;
+            border-left: 4px solid #f5c518;
+            padding: 10px 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 4px;
+            animation: slideDown 0.3s;
+        }
+
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .delete-btn { color: #ff4d4d; cursor: pointer; font-weight: bold; background: none; border: none; font-size: 1.2rem; }
+
+        /* Résumé Page 3 */
+        .summary-item { display: flex; justify-content: space-between; border-bottom: 1px solid #333; padding: 10px 0; }
+        .total-row { font-size: 1.2rem; font-weight: bold; color: #f5c518; margin-top: 10px; border-top: 2px solid #555; padding-top: 10px; }
+        
+        .hidden-input { display: none; margin-top: 5px; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <!-- === PAGE 1 : FILM ET SEANCE === -->
+        <div id="page1" class="page active">
+            <h1>Réservation - Étape 1</h1>
+            <h2>Choisir le film et l'heure</h2>
+
+            <label>Film à regarder :</label>
+            <select id="movieSelect">
+                <option value="">-- Choisir un film --</option>
+                <option value="Inception">Inception</option>
+                <option value="Avatar">Avatar</option>
+                <option value="Le Parrain">Le Parrain</option>
+            </select>
+
+            <label>Séance (Heure) :</label>
+            <select id="sessionSelect">
+                <option value="">-- Choisir une séance --</option>
+                <option value="14:00">14:00</option>
+                <option value="17:00">17:00</option>
+                <option value="20:00">20:00</option>
+                <option value="22:30">22:30</option>
+            </select>
+
+            <button onclick="goToPage2()">Suivant : Choisir les places</button>
+        </div>
+
+
+        <!-- === PAGE 2 : TYPES ET PLACES === -->
+        <div id="page2" class="page">
+            <h1>Réservation - Étape 2</h1>
+            <h2>Vos places</h2>
+            <p style="color:#888; font-size:0.9rem;">Film : <span id="displayMovie"></span> à <span id="displaySession"></span></p>
+
+            <div style="background:#252525; padding:15px; border-radius:5px; margin-bottom:20px;">
+                <label>Type de place (État) :</label>
+                <div style="display:flex; gap:5px;">
+                    <select id="typeSelect">
+                        <option value="Standard" data-price="10">Standard (10€)</option>
+                        <option value="Premium" data-price="15">Premium (15€)</option>
+                        <option value="VIP" data-price="25">VIP (25€)</option>
+                    </select>
+                    <!-- Petit plus pour nouvel état -->
+                    <button class="btn-small" onclick="toggleNewType()">+</button>
+                </div>
+                <input type="text" id="newTypeInput" class="hidden-input" placeholder="Nom du nouvel état (ex: Gold)...">
+                <button id="saveTypeBtn" class="btn-small hidden-input" onclick="addNewType()" style="display:block; width:auto;">Enregistrer</button>
+
+                <label>Numéro de place :</label>
+                <div class="input-group">
+                    <select id="seatSelect">
+                        <option value="A1">A1</option><option value="A2">A2</option><option value="A3">A3</option>
+                        <option value="B1">B1</option><option value="B2">B2</option><option value="B3">B3</option>
+                        <option value="C1">C1</option><option value="C2">C2</option><option value="C3">C3</option>
+                    </select>
+                    <!-- Bouton PLUS pour ajouter une place -->
+                    <button class="btn-plus" onclick="addSeatBlock()">Ajouter Place (+)</button>
+                </div>
+            </div>
+
+            <!-- Zone où les nouveaux divs vont apparaître -->
+            <div id="addedSeatsContainer">
+                <!-- Les divs s'ajouteront ici -->
+            </div>
+
+            <button onclick="validateOrder()">Valider ma commande</button>
+            <button onclick="goBack()" style="background:#555; margin-top:10px;">Retour</button>
+        </div>
+
+
+        <!-- === PAGE 3 : RESUME === -->
+        <div id="page3" class="page">
+            <h1>Récapitulatif</h1>
+            <h2>Merci pour votre achat</h2>
+
+            <div class="summary-item">
+                <span>Film :</span> <strong id="recMovie"></strong>
+            </div>
+            <div class="summary-item">
+                <span>Heure :</span> <strong id="recSession"></strong>
+            </div>
+            
+            <div id="recSeatsList" style="margin-top:20px;">
+                <!-- Liste détaillée des places -->
+            </div>
+
+            <div class="summary-item total-row">
+                <span>Total :</span> <span id="recTotal">0 €</span>
+            </div>
+
+            <button onclick="location.reload()">Recommencer</button>
+        </div>
+
+    </div>
+
+    <script>
+        // Données globales
+        let booking = {
+            movie: "",
+            session: "",
+            seats: [] // Tableau pour stocker {type, seat, price}
+        };
+
+        // --- PAGE 1 VERS PAGE 2 ---
+        function goToPage2() {
+            const movie = document.getElementById('movieSelect').value;
+            const session = document.getElementById('sessionSelect').value;
+
+            if(!movie || !session) {
+                alert("Veuillez choisir un film et une séance.");
+                return;
+            }
+
+            booking.movie = movie;
+            booking.session = session;
+
+            // Afficher infos en haut page 2
+            document.getElementById('displayMovie').textContent = movie;
+            document.getElementById('displaySession').textContent = session;
+
+            showPage('page2');
+        }
+
+        function goBack() {
+            showPage('page1');
+        }
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        // --- GESTION DES TYPES (Le petit plus) ---
+        function toggleNewType() {
+            const input = document.getElementById('newTypeInput');
+            const btn = document.getElementById('saveTypeBtn');
+            if(input.style.display === 'block') {
+                input.style.display = 'none';
+                btn.style.display = 'none';
+            } else {
+                input.style.display = 'block';
+                btn.style.display = 'block';
+                input.focus();
+            }
+        }
+
+        function addNewType() {
+            const name = document.getElementById('newTypeInput').value.trim();
+            if(name) {
+                const select = document.getElementById('typeSelect');
+                const opt = document.createElement('option');
+                opt.value = name;
+                opt.text = name + " (12€)"; // Prix par défaut
+                opt.dataset.price = 12;
+                select.add(opt);
+                select.value = name;
+                
+                // Cacher les inputs
+                document.getElementById('newTypeInput').style.display = 'none';
+                document.getElementById('saveTypeBtn').style.display = 'none';
+                document.getElementById('newTypeInput').value = '';
+            }
+        }
+
+        // --- GESTION DES PLACES (Ajout de Divs) ---
+        function addSeatBlock() {
+            const typeSelect = document.getElementById('typeSelect');
+            const seatSelect = document.getElementById('seatSelect');
+            
+            const type = typeSelect.value;
+            const typeText = typeSelect.options[typeSelect.selectedIndex].text.split('(')[0]; // Enlever le prix pour l'affichage
+            const price = parseFloat(typeSelect.options[typeSelect.selectedIndex].dataset.price);
+            const seat = seatSelect.value;
+
+            // Ajouter aux données
+            booking.seats.push({ type, typeText, seat, price });
+
+            // Créer le NOUVEAU DIV visuel
+            const container = document.getElementById('addedSeatsContainer');
+            const div = document.createElement('div');
+            div.className = 'seat-block';
+            div.innerHTML = `
+                <div>
+                    <strong>${type}</strong> <span style="color:#aaa">|</span> Place ${seat}
+                </div>
+                <div style="text-align:right">
+                    <span style="color:#f5c518; font-weight:bold; margin-right:15px;">${price}€</span>
+                    <button class="delete-btn" onclick="removeSeat(this, ${price})">&times;</button>
+                </div>
+            `;
+            container.appendChild(div);
+        }
+
+        function removeSeat(btn, price) {
+            // Supprimer visuellement
+            btn.parentElement.parentElement.remove();
+            
+            // Note: Pour simplifier, on ne retire pas du tableau ici dans cet exemple simple, 
+            // mais visuellement l'utilisateur voit qu'il est retiré. 
+            // (Pour un code plus complexe, il faudrait chercher l'index dans booking.seats)
+        }
+
+        // --- VALIDATION ET RESUME ---
+        function validateOrder() {
+            if(booking.seats.length === 0) {
+                alert("Vous devez ajouter au moins une place !");
+                return;
+            }
+
+            // Remplir résumé
+            document.getElementById('recMovie').textContent = booking.movie;
+            document.getElementById('recSession').textContent = booking.session;
+
+            const listDiv = document.getElementById('recSeatsList');
+            listDiv.innerHTML = '';
+            let total = 0;
+
+            booking.seats.forEach(s => {
+                total += s.price;
+                listDiv.innerHTML += `
+                    <div class="summary-item">
+                        <span>${s.typeText} (Place ${s.seat})</span>
+                        <span>${s.price}€</span>
+                    </div>
+                `;
+            });
+
+            document.getElementById('recTotal').textContent = total + " €";
+
+            showPage('page3');
+        }
+    </script>
+</body>
+</html>

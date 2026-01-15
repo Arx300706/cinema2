@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="http://xmlns.jcp.org/xml/ns/javaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee 
+         http://xmlns.jcp.org/xml/ns/javaee/web-app_4_0.xsd"
+         version="4.0">
+    
+    <display-name>Gestion de Chèques</display-name>
+    
+    <!-- Configuration des servlets -->
+    <servlet>
+        <servlet-name>ChequeServlet</servlet-name>
+        <servlet-class>controller.ChequeServlet</servlet-class>
+    </servlet>
+    
+    <servlet-mapping>
+        <servlet-name>ChequeServlet</servlet-name>
+        <url-pattern>/cheque</url-pattern>
+    </servlet-mapping>
+    
+    <!-- Filtrer pour éviter la suppression physique -->
+    <filter>
+        <filter-name>DeleteProtectionFilter</filter-name>
+        <filter-class>controller.DeleteProtectionFilter</filter-class>
+    </filter>
+    
+    <filter-mapping>
+        <filter-name>DeleteProtectionFilter</filter-name>
+        <url-pattern>/cheque</url-pattern>
+    </filter-mapping>
+    
+    <!-- Page d'accueil -->
+    <welcome-file-list>
+        <welcome-file>index.html</welcome-file>
+        <welcome-file>index.jsp</welcome-file>
+    </welcome-file-list>
+    
+</web-app>

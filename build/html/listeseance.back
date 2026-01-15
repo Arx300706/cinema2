@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liste des Séances - CinéMax</title>
+    <style>
+        body {
+            background-color: #141414;
+            color: white;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 700px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #e50914;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+        }
+
+        /* Style de chaque carte (élément de la liste) */
+        .card {
+            background-color: #1f1f1f;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            border-color: #e50914;
+            transform: translateY(-2px);
+        }
+
+        /* En-tête de la carte */
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+        }
+
+        .movie-title {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .movie-status {
+            font-size: 0.8rem;
+            background: #221f1f;
+            padding: 5px 10px;
+            border-radius: 4px;
+            color: #46d369; /* Vert */
+        }
+
+        /* Grille des infos (Heure, Salle, Date) */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .info-item {
+            background: #2a2a2a;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        .info-label {
+            font-size: 0.75rem;
+            color: #888;
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .info-value {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #f5c518;
+        }
+
+        /* Résumé court */
+        .short-details {
+            color: #ccc;
+            font-style: italic;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        /* Zone cachée (Maximum détails) */
+        .full-details {
+            display: none; /* Caché par défaut */
+            background-color: #111;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            border: 1px dashed #444;
+        }
+        
+        .full-details.visible {
+            display: block; /* Visible quand on clique */
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            border-bottom: 1px solid #222;
+            padding-bottom: 5px;
+        }
+        
+        .detail-row:last-child { border-bottom: none; }
+
+        /* Bouton */
+        .btn-details {
+            background-color: transparent;
+            border: 1px solid #f5c518;
+            color: #f5c518;
+            padding: 10px 20px;
+            width: 100%;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+            transition: 0.3s;
+        }
+
+        .btn-details:hover {
+            background-color: #f5c518;
+            color: black;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Mes Réservations</h1>
+
+        <!-- Les cartes sont générées ici par JavaScript -->
+        <div id="listContainer"></div>
+
+    </div>
+
+    <script>
+        // 1. Données simulées (Liste des films)
+        const reservations = [
+            {
+                id: "RES-001",
+                film: "Inception",
+                date: "25/10/2023",
+                heure: "20:00",
+                salle: "Salle 1",
+                resume: "Science-Fiction, IMAX",
+                maxDetails: {
+                    places: "A1, A2",
+                    type: "VIP",
+                    prix: "50.00 €",
+                    email: "jean@gmail.com",
+                    paiement: "Carte Bleue **** 4242"
+                }
+            },
+            {
+                id: "RES-002",
+                film: "Le Monde de Nemo",
+                date: "26/10/2023",
+                heure: "14:30",
+                salle: "Salle 3",
+                resume: "Animation, Doublage VF",
+                maxDetails: {
+                    places: "B5",
+                    type: "Standard",
+                    prix: "10.00 €",
+                    email: "jean@gmail.com",
+                    paiement: "PayPal"
+                }
+            },
+            {
+                id: "RES-003",
+                film: "Le Parrain",
+                date: "27/10/2023",
+                heure: "21:00",
+                salle: "Salle 2 (Privée)",
+                resume: "Classique, Noir & Blanc",
+                maxDetails: {
+                    places: "C1, C2, C3, C4",
+                    type: "Premium",
+                    prix: "60.00 €",
+                    email: "jean@gmail.com",
+                    paiement: "Espèces"
+                }
+            }
+        ];
+
+        // 2. Fonction pour afficher la liste
+        function renderList() {
+            const container = document.getElementById('listContainer');
+            container.innerHTML = '';
+
+            reservations.forEach(item => {
+                // Créer l'élément HTML pour chaque carte
+                const cardHTML = `
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="movie-title">${item.film}</span>
+                            <span class="movie-status">Confirmé</span>
+                        </div>
+
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <span class="info-label">Date</span>
+                                <span class="info-value">${item.date}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Heure</span>
+                                <span class="info-value">${item.heure}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Salle</span>
+                                <span class="info-value">${item.salle}</span>
+                            </div>
+                        </div>
+
+                        <span class="short-details">${item.resume}</span>
+
+                        <!-- Section Maximum Détails (Cachée) -->
+                        <div id="details-${item.id}" class="full-details">
+                            <div class="detail-row"><span>Référence :</span> <strong>${item.id}</strong></div>
+                            <div class="detail-row"><span>Places :</span> <strong>${item.maxDetails.places}</strong></div>
+                            <div class="detail-row"><span>Type :</span> <span style="color:#f5c518">${item.maxDetails.type}</span></div>
+                            <div class="detail-row"><span>Email :</span> <span>${item.maxDetails.email}</span></div>
+                            <div class="detail-row"><span>Paiement :</span> <span>${item.maxDetails.paiement}</span></div>
+                            <div class="detail-row" style="margin-top:10px; border-top:1px solid #333; padding-top:10px;">
+                                <span>Total Payé :</span> <strong style="font-size:1.2rem; color:#46d369">${item.maxDetails.prix}</strong>
+                            </div>
+                        </div>
+
+                        <!-- Bouton pour voir/cacher -->
+                        <button class="btn-details" onclick="toggleDetails('${item.id}', this)">
+                            Voir le maximum de détails
+                        </button>
+                    </div>
+                `;
+                container.innerHTML += cardHTML;
+            });
+        }
+
+        // 3. Fonction pour ouvrir/fermer les détails
+        function toggleDetails(id, btn) {
+            const detailBox = document.getElementById('details-' + id);
+            
+            // Si c'est caché, on l'affiche et change le texte du bouton
+            if (detailBox.classList.contains('visible')) {
+                detailBox.classList.remove('visible');
+                btn.textContent = "Voir le maximum de détails";
+            } else {
+                detailBox.classList.add('visible');
+                btn.textContent = "Masquer les détails";
+            }
+        }
+
+        // Lancer au démarrage
+        renderList();
+    </script>
+</body>
+</html>

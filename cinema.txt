@@ -1,0 +1,86 @@
+CREATE TABLE film(
+   id INTEGER ,
+   nom VARCHAR(50) ,
+   realisateur VARCHAR(50) ,
+   date_sortie VARCHAR(50) ,
+   PRIMARY KEY(id)
+);
+
+CREATE TABLE genre(
+   id INTEGER ,
+   nom VARCHAR(50) ,
+   PRIMARY KEY(id)
+);
+
+CREATE TABLE film_genre(
+   id INTEGER,
+   id_film INTEGER ,
+   id_genre INTEGER,
+   PRIMARY KEY(id, id_film),
+   FOREIGN KEY(id_film) REFERENCES film(id),
+   FOREIGN KEY(id_genre) REFERENCES genre(id)
+);
+
+
+CREATE TABLE salle(
+   id INTEGER ,
+   nom VARCHAR(50) ,
+   PRIMARY KEY(id)
+);
+
+CREATE TABLE seance(
+   id INTEGER ,
+   daty DATE,
+   heureDebut TIME,
+   heureFin TIME,
+   id_salle INTEGER NOT NULL,
+   id_film INTEGER NOT NULL,
+   PRIMARY KEY(id),
+   FOREIGN KEY(id_salle) REFERENCES salle(id),
+   FOREIGN KEY(id_film) REFERENCES film(id)
+);
+
+CREATE TABLE place(
+   id INTEGER ,
+   nom VARCHAR(50) ,
+   id_salle INTEGER NOT NULL,
+   PRIMARY KEY(id),
+   FOREIGN KEY(id_salle) REFERENCES salle(id)
+);
+
+CREATE TABLE TypeClient(
+   id INTEGER ,
+   nom VARCHAR(50) ,
+   PRIMARY KEY(id)
+);
+
+CREATE TABLE hitsoriquePrix(
+   id INTEGER ,
+   prix NUMERIC(15,2)  ,
+   dateReport TIMESTAMP,
+   id_typeClient INTEGER NOT NULL,
+   PRIMARY KEY(id),
+   FOREIGN KEY(id_TypeClient) REFERENCES TypeClient(id)
+);
+
+CREATE TABLE ticket(
+   id INTEGER ,
+   prix NUMERIC(15,2)  ,
+   dateAchat TIMESTAMP,
+   id_place INTEGER NOT NULL,
+   id_seance INTEGER NOT NULL,
+   PRIMARY KEY(id),
+   FOREIGN KEY(id_place) REFERENCES place(id),
+   FOREIGN KEY(id_seance) REFERENCES seance(id)
+);
+
+
+CREATE TABLE TypeClient_ticket(
+   id INTEGER ,
+   id_typeClient INTEGER ,
+   id_ticket INTEGER,
+   infoClient VARCHAR(50),
+   PRIMARY KEY(id),
+   FOREIGN KEY(id_typeClient) REFERENCES typeClient(id),
+   FOREIGN KEY(id_ticket) REFERENCES ticket(id)
+);
